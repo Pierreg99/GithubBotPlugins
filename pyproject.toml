@@ -1,0 +1,17 @@
+[build-system]
+requires = ["setuptools>=65"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cryopg-github-bot-plugins"
+version = "0.1.0"
+description = "Read-only issue and pull request triage for GitHub"
+requires-python = ">=3.11"
+dependencies = []
+readme = "README.md"
+
+[project.scripts]
+github-bot-plugins = "botplugins.__main__:main"
+
+[tool.setuptools]
+packages = ["botplugins"]
