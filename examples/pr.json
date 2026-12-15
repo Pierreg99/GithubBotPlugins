@@ -1,0 +1,1 @@
+{"repository":{"full_name":"demo/project"},"action":"ready_for_review","pull_request":{"state":"open","number":43,"draft":false,"title":"docs: update README","body":"Test plan: verify links and examples in a clean checkout","labels":[],"additions":480,"deletions":20}}

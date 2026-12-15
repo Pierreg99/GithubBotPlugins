@@ -1,0 +1,16 @@
+name: CryoPG label preview
+description: Preview suggested labels for an issue or pull request without a token
+outputs:
+  plan:
+    description: Compact JSON plan with no issue body or title
+    value: ${{ steps.preview.outputs.plan }}
+runs:
+  using: composite
+  steps:
+    - id: preview
+      shell: bash
+      working-directory: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        python3 -E -s -m botplugins preview "$GITHUB_EVENT_NAME" "$GITHUB_EVENT_PATH" --repo "$GITHUB_REPOSITORY" |
+          python3 -I -c 'import json,sys; print("plan="+json.dumps(json.load(sys.stdin),ensure_ascii=True))' >> "$GITHUB_OUTPUT"
