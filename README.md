@@ -1,4 +1,18 @@
-![CryoPG GitHub Bot Plugins](assets/banner.svg)
+![CryoPG Bot & App Forge ULTRA](assets/forge-wave02.svg)
+
+[**Launch local Studio**](docs/WAVE-02.md#run-locally) · [**App Forge SDK**](docs/APP-FORGE.md) · [**Masterclass DE/EN**](docs/MASTERCLASS.md) · [**Actions Studio**](botplugins/actions_studio.py) · [**CI evidence**](docs/WAVE-02.md)
+
+| Module | Scope |
+|---|---|
+| Bot Catalog | 8 classic + 6 opt-in engineering rules |
+| App Forge | Private read-only manifest and signed preview gateway |
+| Local Studio | Loopback dashboard and webhook fixture receiver |
+| Actions Studio | Fixed read-only workflow template |
+| Plugin SDK | Trusted Python rule profiles; no remote imports |
+
+`python3 -m botplugins.actions_studio` prints a workflow for review. The local development server is not production ingress; see [Wave 02](docs/WAVE-02.md). No GitHub writes or registrations are performed by the runtime.
+
+## Classic triage (backward compatible)
 
 [Try an issue](examples/issue.json) · [Review a PR](examples/pr.json) · [Masterclass DE / EN](docs/MASTERCLASS.md) · [Integration contract](docs/CONTRACT.md)
 
