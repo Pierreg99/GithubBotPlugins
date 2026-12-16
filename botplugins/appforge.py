@@ -7,6 +7,7 @@ from threading import Lock
 from urllib.parse import urlsplit
 
 from .engine import ACTIONS, MAX_BYTES, parse, plan, verify
+from .catalog import PROFILES
 
 def https_url(value):
     if not isinstance(value, str) or any(c.isspace() or ord(c) < 32 for c in value):
@@ -32,13 +33,14 @@ def positive(value):
     return type(value) is int and 0 < value < 2**63
 
 class Gateway:
-    """One bounded, process-local preview session; no network or GitHub writes.
+    """Bounded preview gateway; no network or GitHub writes.
 
     A caller must supply raw bytes and a trusted configuration. The delivery
     header is not authenticated by GitHub's body HMAC, so dedup uses body digest.
-    Capacity exhaustion fails closed. Restart loses replay history.
+    Capacity exhaustion fails closed. Default history is process-local; a
+    trusted replay store can persist it. Profiles are trusted configuration.
     """
-    def __init__(self, secret, allowed, capacity=4096):
+    def __init__(self, secret, allowed, capacity=4096, *, replay=None, profile="classic"):
         if type(secret) is not bytes or not secret:
             raise ValueError("secret required")
         if type(capacity) is not int or not 1 <= capacity <= 65536:
@@ -52,6 +54,12 @@ class Gateway:
                     or not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", name)):
                 raise ValueError("invalid installation/repository binding")
             self.allowed[key] = name
+        if not isinstance(profile, str) or profile not in PROFILES:
+            raise ValueError("unknown trusted profile")
+        if replay is not None and not callable(getattr(replay, "admit", None)):
+            raise ValueError("invalid replay store")
+        self._rules = tuple(PROFILES[profile])
+        self._replay = replay
         self._secret = secret
         self._capacity = capacity
         self._seen = set()
@@ -75,8 +83,12 @@ class Gateway:
         name = self.allowed.get(key)
         if name is None or repo.get("full_name") != name:
             raise PermissionError("repository not allowed")
-        result = plan(event, payload, name)
+        result = plan(event, payload, name, rules=self._rules)
         digest = hashlib.sha256(raw).digest()
+        if self._replay is not None:
+            if not self._replay.admit(digest):
+                return {"mode": "preview", "status": "duplicate", "proposals": []}
+            return {**result, "status": "planned"}
         with self._lock:
             if digest in self._seen:
                 return {"mode": "preview", "status": "duplicate", "proposals": []}
