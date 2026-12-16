@@ -1,0 +1,17 @@
+{
+  "route": "codex",
+  "source_sha": "655339f179b6eff84324ad0b461146e8e93031d9",
+  "allowed_paths": [
+    "README.md",
+    "docs/astra.md",
+    "docs/codex-workflow.md",
+    "tools/orchestrate.py"
+  ],
+  "goal": "Review the Codex-Environment handoff workflow for a read-only engineering review of Pierreg99/GithubBotPlugins baseline 4db985c51f72ba6d915b2c67697e4871b496da8a. Use project handover docs and keep target checkout identity separate.",
+  "acceptance": "Produce a review plan that preserves all 58 baseline tests, limits scope to mock JWT/token and durable queue waves, and explicitly denies paid calls, registration, deployment and merges; validate target checkout SHA before planning.",
+  "privacy_class": "public",
+  "permissions": [
+    "read",
+    "analyze"
+  ]
+}
