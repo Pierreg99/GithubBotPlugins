@@ -29,3 +29,21 @@ assert [p["label"] for p in report["proposals"]] == ["needs-info", "translation"
 **DE** Prüfe mit `python3 -m unittest discover -s tests -v` die Grenzfälle. Ein verändertes Byte muss die Signaturprüfung scheitern lassen. Ein Entwurf darf keinen Review-Vorschlag erzeugen.
 
 **EN** Run the same suite after every rule change. Check the signature rejection and draft cases. Add one matching example and one counterexample for each new rule. Review the [contract](CONTRACT.md) before connecting an event source.
+
+## 4 · Engineering catalog
+
+**DE** Verwende `botplugins.catalog.preview("engineering", event, payload, repo)` mit vertrauenswürdig gewähltem Profil. Ein Titel mit `ci:` erzeugt einen CI-Label-Vorschlag; das klassische Profil bleibt unverändert.
+
+**EN** Select the engineering profile in trusted configuration, not from an incoming event. Compare its CI label suggestion with the unchanged classic profile.
+
+## 5 · App and Actions Studio
+
+**DE** Generiere ein privates Manifest mit `python3 -m botplugins.appforge --help` und ein Workflow-Template mit `python3 -m botplugins.actions_studio`. Prüfe Berechtigungen und unveränderliche Action-Referenzen vor jeder Verwendung.
+
+**EN** Generate a private app manifest and a workflow template. Review permissions and pinned action references before installing anything. Neither command makes network requests.
+
+## 6 · Local webhook lab
+
+**DE** Starte das [lokale Studio](WAVE-02.md#run-locally), öffne den Katalog und führe die Tests aus. Prüfe, dass falsche Signaturen mit 403 und zu große Bodies mit 413 abgewiesen werden. Kein öffentliches Hosting.
+
+**EN** Start the loopback Studio, inspect the catalog, and run tests. Verify signature rejection, oversized requests and duplicate body handling. Production ingress needs a separate security review and durable replay protection.
