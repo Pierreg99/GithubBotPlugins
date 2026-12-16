@@ -7,7 +7,8 @@ from wsgiref.simple_server import make_server, WSGIRequestHandler
 
 from .appforge import Gateway
 from .catalog import describe
-from .engine import MAX_BYTES, parse
+from .engine import MAX_BYTES
+from .replay import SQLiteReplay
 
 def dashboard():
     rows = "".join(
@@ -20,7 +21,7 @@ def dashboard():
             "font:16px system-ui;margin:2rem}table{border-collapse:collapse;width:100%}"
             "td,th{padding:.75rem;border-bottom:1px solid #53637a;text-align:left}"
             "a{color:#8be9ef}</style><main><h1>Forge Studio ULTRA</h1>"
-            "<p>Offline catalog · 14 rules · read-only · webhook uses classic profile</p>"
+            "<p>Offline catalog · 14 rules · read-only · webhook profile configured by operator</p>"
             "<p><a href='/catalog'>JSON catalog</a></p><table><thead><tr>"
             "<th scope='col'>Rule</th><th scope='col'>Label</th><th scope='col'>Reason</th>"
             "</tr></thead><tbody>" + rows + "</tbody></table></main></html>").encode()
@@ -61,7 +62,7 @@ def application(gateway):
         except (ValueError, RecursionError):
             return respond("400 Bad Request", {"error": "invalid event"})
         except RuntimeError:
-            return respond("503 Service Unavailable", {"error": "session capacity exhausted"})
+            return respond("503 Service Unavailable", {"error": "replay storage or capacity unavailable"})
     return app
 
 class QuietHandler(WSGIRequestHandler):
@@ -74,11 +75,16 @@ def main():
     parser.add_argument("--repository-id", type=int, required=True)
     parser.add_argument("--repo", required=True)
     parser.add_argument("--port", type=int, default=8765)
+    parser.add_argument("--profile", choices=["classic", "engineering"], default="classic")
+    parser.add_argument("--replay-db", help="Dedicated trusted local SQLite file")
+    parser.add_argument("--capacity", type=int, default=4096)
     args = parser.parse_args()
     try:
+        replay = SQLiteReplay(args.replay_db, args.capacity) if args.replay_db else None
         gateway = Gateway(os.getenv("WEBHOOK_SECRET", "").encode(),
-                          {(args.installation, args.repository_id): args.repo})
-    except ValueError as exc:
+                          {(args.installation, args.repository_id): args.repo},
+                          args.capacity, replay=replay, profile=args.profile)
+    except (ValueError, RuntimeError) as exc:
         parser.error(str(exc))
     with make_server("127.0.0.1", args.port, application(gateway),
                      handler_class=QuietHandler) as server:
